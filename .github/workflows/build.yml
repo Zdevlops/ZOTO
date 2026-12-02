@@ -105,7 +105,20 @@ jobs:
 
       - name: Build APK
         working-directory: android
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            echo "::group::gradle attempt $attempt"
+            if gradle assembleRelease --no-daemon --stacktrace; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build gagal (kemungkinan 429 dari Maven Central), ulangi dalam 30s..."
+              sleep 30
+            fi
+          done
+          exit 1
 
       - name: Collect APK
         run: |
