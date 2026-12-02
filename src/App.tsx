@@ -219,13 +219,23 @@ export default function App() {
       showToast("Login Google hanya tersedia di APK. Di browser pakai mode lokal.", "info");
       return;
     }
-    if (!settings.googleClientId.trim()) {
-      showToast("Isi Google Client ID di Setting dulu.", "err");
-      setScreen("settings");
-      return;
-    }
     bridge.signInGoogle(settings.googleClientId.trim());
   }, [settings.googleClientId, showToast]);
+
+  // Tombol back Android: tutup sheet dulu, baru keluar app.
+  useEffect(() => {
+    const w = window as unknown as { __zotoBack?: () => boolean };
+    w.__zotoBack = () => {
+      if (screen === "settings") {
+        setScreen("room");
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      delete w.__zotoBack;
+    };
+  }, [screen]);
 
   const continueLocal = useCallback(() => {
     setSettings((s) => ({ ...s, user: { name: "Mode Lokal", email: "", local: true } }));

@@ -342,7 +342,7 @@ function AccountTab({
         />
         <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
           {isNative
-            ? "Daftarkan Client ID Android di Google Cloud Console dengan package com.zdevlops.zoto dan SHA-1 keystore."
+            ? "Opsional. Tanpa Client ID, tombol Google tetap bisa dipakai (tanpa idToken). Isi Client ID tipe Web/Android dari Google Cloud Console — package com.zdevlops.zoto, SHA-1 keystore ada di README."
             : "Hanya dipakai di build APK."}
         </p>
       </div>

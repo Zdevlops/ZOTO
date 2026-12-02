@@ -18,6 +18,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.addCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -108,6 +109,8 @@ class MainActivity : AppCompatActivity() {
             if (ttsReady) tts?.language = Locale("id", "ID")
         }
 
+        onBackPressedDispatcher.addCallback(this) { handleBack() }
+
         web.loadUrl(baseUrl)
     }
 
@@ -128,11 +131,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun deliverAuth(payload: JSONObject) {
-        val js = "window.ZotoAuth && window.ZotoAuth($payload);"
+        // Bungkus sebagai objek JS literal supaya payload selalu bisa diparse.
+        val js = "window.ZotoAuth && window.ZotoAuth(${payload.toString()});"
         runOnUiThread { web.evaluateJavascript(js, null) }
     }
 
-    override fun onBackPressed() {
+    private fun handleBack() {
         web.evaluateJavascript(
             "(function(){try{return !!(window.__zotoBack && window.__zotoBack())}catch(e){return false}})()"
         ) { handled ->
@@ -174,14 +178,13 @@ class MainActivity : AppCompatActivity() {
         fun signInGoogle(clientId: String) {
             runOnUiThread {
                 try {
-                    if (clientId.isBlank()) {
-                        deliverAuth(JSONObject().put("error", "Google Client ID kosong."))
-                        return@runOnUiThread
-                    }
-                    val opts = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                        .requestIdToken(clientId)
+                    // requestIdToken hanya valid untuk Client ID tipe "Web application".
+                    // Kalau yang ditempel Client ID Android, jangan minta idToken
+                    // (kalau dipaksa, Google membalas DEVELOPER_ERROR / kode 10).
+                    val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                         .requestEmail()
-                        .build()
+                    if (clientId.isNotBlank()) builder.requestIdToken(clientId)
+                    val opts = builder.build()
                     val client = GoogleSignIn.getClient(this@MainActivity, opts)
                     client.signOut().addOnCompleteListener {
                         googleLauncher.launch(client.signInIntent)

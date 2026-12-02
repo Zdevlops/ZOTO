@@ -60,6 +60,12 @@ export default function LoginScreen({
           {isNative ? `Native bridge aktif · ${platform}` : `Mode web · ${platform}`}
           <br />
           ZOTO tidak mengirim secrets ke server mana pun.
+          {isNative && (
+            <>
+              <br />
+              Google butuh akun Google aktif di perangkat. Kalau gagal, pakai mode lokal.
+            </>
+          )}
         </p>
       </div>
 

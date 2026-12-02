@@ -50,12 +50,21 @@ Model bisa punya API key / base URL sendiri lewat **Setting → Model → Overri
 
 ## Google Sign-In
 
-1. Buat OAuth Client ID tipe **Android** di Google Cloud Console.
-2. Package name: `com.zdevlops.zoto`
-3. SHA-1 keystore: `A7:1E:5F:4C:EE:2F:0B:D3:B8:E0:59:BE:3B:93:F1:DB:C8:8E:77:A0`
-4. Tempel Client ID di **Setting → Akun → Google Client ID**.
+1. Buat OAuth Client ID di Google Cloud Console.
+   - Package name: `com.zdevlops.zoto`
+   - SHA-1 keystore: `A7:1E:5F:4C:EE:2F:0B:D3:B8:E0:59:BE:3B:93:F1:DB:C8:8E:77:A0`
+2. Tempel Client ID di **Setting → Akun → Google Client ID**.
 
-Tanpa Client ID, tombol Google akan menampilkan pesan; gunakan **Lanjut tanpa akun (lokal)**.
+Kolom Client ID **opsional**:
+
+| Client ID | Perilaku |
+| --- | --- |
+| Kosong | Login Google tanpa idToken (cukup nama/email/foto). Cocok untuk pemakaian pribadi. |
+| Client ID **Web application** | Login + idToken (paling lengkap). |
+| Client ID **Android** | Google menolak `requestIdToken`; ZOTO otomatis fallback ke login tanpa idToken. |
+
+Login butuh akun Google yang sudah aktif di perangkat (Play Services). Kalau gagal, pakai
+**Lanjut tanpa akun (lokal)**.
 
 > SHA-1 di atas milik keystore repo (`android/keystore/zoto.p12`, password `zoto123`).
 > Kalau keystore diganti, daftarkan ulang SHA-1 yang baru.
