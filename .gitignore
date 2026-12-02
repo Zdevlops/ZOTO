@@ -10,3 +10,4 @@ android/app/src/main/jniLibs/
 rust_core/target/
 .DS_Store
 *.apk
+!apk/*.apk
