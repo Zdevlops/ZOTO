@@ -1,0 +1,26 @@
+[package]
+name = "zoto_core"
+version = "0.1.0"
+description = "ZOTO core engine: meeting-room chain planner + secret crypto"
+authors = ["Zdevlops"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "zoto_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+aes-gcm = "0.10"
+rand = "0.8"
+base64 = "0.22"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+panic = "abort"
+strip = true
